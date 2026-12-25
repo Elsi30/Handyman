@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ባለሞያ</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:var(--tg-theme-bg-color,#fff);--fg:var(--tg-theme-text-color,#14231c);--soft:var(--tg-theme-secondary-bg-color,#eef3ef);--go:#0b7a4b;--sun:#f2b705}
+body{margin:0;padding:14px;background:var(--bg);color:var(--fg);font:16px/1.5 'Noto Sans Ethiopic',system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:5px solid var(--sun)}
+input,select,button{font:inherit;box-sizing:border-box;width:100%;padding:11px;margin-top:8px;border:1px solid #8886;border-radius:8px;background:var(--bg);color:var(--fg)}
+button{background:var(--go);color:#fff;border:0;font-weight:700}header button{width:auto;margin:0 0 8px}
+nav{display:flex;gap:6px}nav button{background:var(--soft);color:var(--fg)}nav .on{background:var(--go);color:#fff}
+.row{display:flex;gap:8px}article{padding:12px;margin-top:12px;border:1px solid #8884;border-radius:12px}.c{background:var(--soft);border-radius:12px;padding:8px 12px;margin-top:8px}small{opacity:.7}.my{margin-left:20%;background:var(--go);color:#fff}b{font-size:1.5rem;color:var(--go)}a{color:var(--go);font-weight:700}
+</style></head><body>
+<header><h2>ባለሞያ</h2><button id="lang"></button></header>
+<nav id="tabs"></nav><main id="main"></main>
+<script>
+const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+const T={en:{other_:'አማርኛ',inbox:'Inbox',empty:'No messages yet.',back:'Back',what:'Job title or skill',find:'Search',apply:'Apply',applied:'I am interested in this job.',hire:'I want to hire you.',hireb:'Hire',com:'Comments',write:'Write a comment',reply:'Send',ph:'Add your phone number, then send',sent:'Sent',job:'Jobs',worker:'Workers',post:'Post',ask:'e.g. painting work in Adama, at least 800 per day',ai:'Find jobs with AI',all:'All categories',need:'I need a worker',offer:'I am looking for work',title:'Describe the work',city:'City',salary:'Pay in ETB',phone:'Phone number',send:'Publish post',done:'Published',none:'Nothing here yet. Post the first one.',err:'That did not work. Open in Telegram and check every field.',del:'Delete',day:'per day',jobp:'per job',month:'per month',
+cats:['Plumbing','Electrical','Carpentry','Painting','Masonry','Welding','Cleaning','Appliance repair','Other']},
+am:{other_:'English',inbox:'መልእክቶች',empty:'እስካሁን መልእክት የለም።',back:'ተመለስ',what:'የሥራ ስም ወይም ሙያ',find:'ፈልግ',apply:'አመልክት',applied:'ይህን ሥራ እፈልጋለሁ።',hire:'ልቀጥርዎ እፈልጋለሁ።',hireb:'ቅጠር',com:'አስተያየቶች',write:'አስተያየት ይጻፉ',reply:'ላክ',ph:'ስልክ ቁጥርዎን ጨምረው ይላኩ',sent:'ተልኳል',job:'ሥራዎች',worker:'ባለሞያዎች',post:'ለጥፍ',ask:'ለምሳሌ፦ አዳማ ውስጥ በቀን ቢያንስ 800 ብር የቀለም ሥራ',ai:'በAI ሥራ ፈልግ',all:'ሁሉም ዘርፎች',need:'ባለሞያ እፈልጋለሁ',offer:'ሥራ እፈልጋለሁ',title:'ሥራውን ይግለጹ',city:'ከተማ',salary:'ክፍያ በብር',phone:'ስልክ ቁጥር',send:'ማስታወቂያ ለጥፍ',done:'ተለጥፏል',none:'ገና ምንም የለም። የመጀመሪያውን ይለጥፉ።',err:'አልተሳካም። በቴሌግራም ከፍተው ሁሉንም ቦታዎች ይሙሉ።',del:'ሰርዝ',day:'በቀን',jobp:'በሥራ',month:'በወር',
+cats:['ቧንቧ ሥራ','ኤሌክትሪክ','አናጺነት','ቀለም ቅብ','ግንበኝነት','ብየዳ','ጽዳት','የቤት ዕቃ ጥገና','ሌላ']}};
+const C=['plumbing','electrical','carpentry','painting','masonry','welding','cleaning','appliance','other'];
+let lang=tg?.initDataUnsafe?.user?.language_code==='en'?'en':'am',tab='job',cat='';
+const $=id=>document.getElementById(id),t=k=>T[lang][k];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const api=async(u,method='GET',body)=>{const r=await fetch(u,{method,headers:{'Content-Type':'application/json','x-telegram':tg?.initData||''},body:body&&JSON.stringify(body)});if(!r.ok)throw r.status+(tg?.initData?'':' no-telegram');return r.json()};
+const opts=()=>C.map((c,i)=>`<option value="${c}">${t('cats')[i]}</option>`).join('');
+const me=()=>tg?.initDataUnsafe?.user;
+const show=rows=>{$('list').innerHTML=rows.map(p=>{const mine=String(p.user_id)===String(me()?.id);return `<article><strong>${esc(p.name||'')}</strong> <small>${new Date(p.created).toLocaleDateString()}</small><div>${esc(p.title)}</div><b>${p.salary.toLocaleString()} ETB</b> ${t(p.period==='job'?'jobp':p.period)}<div>${t('cats')[C.indexOf(p.category)]}, ${esc(p.city)}</div><a href="tel:${esc(p.phone)}">${esc(p.phone)}</a><div class="row">${mine?`<button data-del="${p.id}">${t('del')}</button>`:`<button data-apply="${p.id}" data-owner="${p.user_id}" data-kind="${p.kind}">${t(p.kind==='job'?'apply':'hireb')}</button>`}<button data-open="${p.id}">${t('com')} (${p.replies})</button></div><div id="c${p.id}"></div></article>`}).join('')||t('none')};
+async function comments(id,draft=''){
+ const rows=await api(`/api/posts/${id}/comments`);
+ $('c'+id).innerHTML=rows.map(c=>`<div class="c"><strong>${esc(c.name)}</strong> ${c.username?`<a href="https://t.me/${esc(c.username)}">@${esc(c.username)}</a>`:''}<div>${esc(c.body)}</div></div>`).join('')+`<input id="i${id}" maxlength="300" placeholder="${t('write')}" value="${esc(draft)}"><button data-send="${id}">${t('reply')}</button>`;
+}
+const comment=(id,body,applied)=>api(`/api/posts/${id}/comments`,'POST',{body,applied});
+const load=()=>api(`/api/posts?kind=${tab}&category=${cat}&q=${encodeURIComponent($('q').value)}&city=${encodeURIComponent($('where').value)}`).then(show).catch(x=>$('list').textContent=t('err')+' ['+x+']');
+let chat=null,timer;
+async function inbox(){
+ const rows=await api('/api/inbox');if(tab!=='inbox'||chat)return;
+ $('main').innerHTML=rows.map(m=>`<article data-chat="${m.post_id}/${m.other}"><strong>${esc(m.name||m.owner||'')}</strong> ${m.unread?`<b>${m.unread}</b>`:''}<br><small>${esc(m.title)}</small><div>${esc(m.body)}</div></article>`).join('')||t('empty');
+}
+async function refresh(){
+ const at=chat,rows=await api('/api/chat/'+at);if(at!==chat||!$('msgs'))return;
+ $('msgs').innerHTML=rows.map(m=>`<div class="c ${String(m.from_id)===String(me()?.id)?'my':''}">${esc(m.body)}</div>`).join('');
+}
+function openChat(id){
+ clearInterval(timer);chat=id;tab='inbox';
+ $('main').innerHTML=`<button id="back">${t('back')}</button><div id="msgs"></div><input id="text" maxlength="500" placeholder="${t('write')}"><button id="dm">${t('reply')}</button>`;
+ refresh().catch(()=>{});timer=setInterval(()=>refresh().catch(()=>{}),5000);
+}
+function render(){
+ clearInterval(timer);chat=null;
+ $('lang').textContent=t('other_');
+ $('tabs').innerHTML=['job','worker','post','inbox'].map(k=>`<button data-tab="${k}" class="${k===tab?'on':''}">${t(k)}</button>`).join('');
+ if(tab==='inbox'){$('main').innerHTML='';inbox().catch(()=>$('main').textContent=t('err'));return}
+ if(tab==='post'){$('main').innerHTML=`<select id="kind"><option value="job">${t('need')}</option><option value="worker">${t('offer')}</option></select><select id="category">${opts()}</select><input id="title" maxlength="200" placeholder="${t('title')}"><input id="city" placeholder="${t('city')}"><input id="salary" type="number" placeholder="${t('salary')}"><select id="period"><option value="day">${t('day')}</option><option value="job">${t('jobp')}</option><option value="month">${t('month')}</option></select><input id="phone" type="tel" placeholder="${t('phone')}"><button id="send">${t('send')}</button><p id="msg"></p>`;return}
+ $('main').innerHTML=`<input id="q" placeholder="${t('what')}"><input id="where" placeholder="${t('city')}"><button id="find">${t('find')}</button>`+(tab==='job'?`<input id="aq" placeholder="${t('ask')}"><button id="ai">${t('ai')}</button>`:'')+`<select id="cat"><option value="">${t('all')}</option>${opts()}</select><div id="list"></div>`;
+ $('cat').value=cat;$('cat').onchange=e=>{cat=e.target.value;load()};load();
+}
+document.onclick=async e=>{const el=e.target.closest('button,article[data-chat]');if(!el)return;
+ if(el.id==='lang'){lang=lang==='am'?'en':'am';render()}
+ else if(el.dataset.tab){tab=el.dataset.tab;render()}
+ else if(el.dataset.del){await api('/api/posts/'+el.dataset.del,'DELETE');load()}
+ else if(el.id==='find')load();
+ else if(el.dataset.open)comments(el.dataset.open);
+ else if(el.dataset.apply){const id=el.dataset.apply+'/'+el.dataset.owner,text=t(el.dataset.kind==='job'?'applied':'hire');el.disabled=true;
+  try{if(!(await api('/api/chat/'+id)).length)await api('/api/chat/'+id,'POST',{body:text});tab='inbox';openChat(id);$('tabs').querySelectorAll('button').forEach(x=>x.className=x.dataset.tab==='inbox'?'on':'')}catch{alert(t('err'));el.disabled=false}}
+ else if(el.dataset.chat){openChat(el.dataset.chat)}
+ else if(el.id==='back')render();
+ else if(el.id==='dm'){const body=$('text').value.trim();if(!body)return;el.disabled=true;
+  try{await api('/api/chat/'+chat,'POST',{body});$('text').value='';await refresh()}catch{alert(t('err'))}el.disabled=false}
+ else if(el.dataset.send){const id=el.dataset.send;el.disabled=true;try{await comment(id,$('i'+id).value,false);await comments(id)}catch{alert(t('err'));el.disabled=false}}
+ else if(el.id==='ai'){el.disabled=true;try{show(await api('/api/ai','POST',{text:$('aq').value}))}catch{$('list').textContent=t('err')}el.disabled=false}
+ else if(el.id==='send'){const b={};['kind','category','title','city','salary','period','phone'].forEach(k=>b[k]=$(k).value.trim());el.disabled=true;
+  try{await api('/api/posts','POST',b);$('msg').textContent=t('done')}catch(x){$('msg').textContent=t('err')+' ['+x+']';el.disabled=false}}
+};
+render();
+</script></body></html>
